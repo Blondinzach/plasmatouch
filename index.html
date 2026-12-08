@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#17212b">
-<title>PlasmaTouch CAD/CAM · Test Build</title>
+<title>PlasmaTouch CAD/CAM · Repair Build 2</title>
 <style>
 :root{color-scheme:dark;--bg:#111922;--panel:#1c2935;--panel2:#263746;--line:#405564;--text:#edf4f8;--muted:#a9bac7;--accent:#f29a45}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px system-ui}
@@ -22,6 +22,7 @@ aside{position:absolute;right:0;top:0;bottom:0;width:min(290px,84vw);overflow:au
 aside.open{transform:translateX(0)}.paneltitle{padding:12px;background:var(--panel2);font-weight:700;display:flex;justify-content:space-between}.sect{padding:10px;border-bottom:1px solid var(--line)}.sect h3{font-size:12px;color:var(--accent);margin:0 0 9px}
 .field{display:grid;grid-template-columns:80px 1fr;gap:7px;align-items:center;margin:7px 0}.field label,.muted{font-size:11px;color:var(--muted)}.objlist{max-height:150px;overflow:auto}.obj{padding:7px;border-bottom:1px solid var(--line)}.obj.selected{background:#15547d}
 footer{justify-content:space-between;font-size:11px;color:#b8c8d3;border:0;border-top:1px solid var(--line)}
+.quickHistory{position:absolute;right:10px;bottom:12px;z-index:3;display:flex;gap:6px}.quickHistory button{min-width:76px;min-height:42px;background:#263b4b;border:1px solid #7890a2;font-weight:700}.quickHistory button:disabled{opacity:.35}
 .modalShade{position:fixed;inset:0;background:#0009;z-index:10;display:none;align-items:center;justify-content:center;padding:16px}.modalShade.show{display:flex}.modal{width:min(330px,94vw);background:#1c2935;border:1px solid #63798a;border-radius:12px;padding:14px;box-shadow:0 16px 40px #0009}.modal h3{margin:0 0 8px}.modal p{font-size:12px;color:var(--muted)}.modal input{margin:5px 0 10px}.promptField{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin:9px 0}.promptField label{font-size:13px;color:var(--muted)}.modalActions{display:flex;gap:8px;justify-content:flex-end}
 
 #aiToggle{background:#6b3c83;border-color:#a879c0;font-weight:800}#aiPanel{position:fixed;z-index:20;right:12px;top:72px;bottom:14px;width:min(410px,calc(100vw - 24px));background:#17232e;border:1px solid #667b8b;border-radius:13px;box-shadow:0 18px 48px #000b;display:none;grid-template-rows:auto auto auto 1fr auto auto auto auto;overflow:hidden}
@@ -32,7 +33,7 @@ footer{justify-content:space-between;font-size:11px;color:#b8c8d3;border:0;borde
 </head>
 <body>
 <div id="app">
-<header><div><div class="brand">PLASMA<span>TOUCH</span> CAD/CAM</div><small>Tablet drawing workspace · Inches · 2D · Test Build</small></div><div style="display:flex;gap:4px"><button id="newBtn">New</button><button id="saveBtn">Save</button><button id="openBtn">Open</button><button id="aiToggle" title="Open PlasmaTouch AI">✦ AI</button><input id="fileInput" type="file" accept=".ptcad,.json,.dxf" hidden></div></header>
+<header><div><div class="brand">PLASMA<span>TOUCH</span> CAD/CAM</div><small>Tablet drawing workspace · Inches · 2D · REPAIR BUILD 2 · PROMPTS + UNDO/REDO</small></div><div style="display:flex;gap:4px"><button id="newBtn">New</button><button id="saveBtn">Save</button><button id="openBtn">Open</button><button id="aiToggle" title="Open PlasmaTouch AI">✦ AI</button><input id="fileInput" type="file" accept=".ptcad,.json,.dxf" hidden></div></header>
 <nav class="toolbar">
 <div class="group"><button data-tool="select" class="active"><span class="ico">↖</span>Select</button><button data-tool="line"><span class="ico">／</span>Line</button><button data-tool="rect"><span class="ico">▱</span>Rect</button><button data-tool="circle"><span class="ico">◯</span>Circle</button><button data-tool="poly"><span class="ico">⌁</span>Polyline</button></div>
 <div class="group"><button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button><button id="redoBtn" title="Redo (Ctrl+Y)" disabled>↷ Redo</button><button id="finishPoly">✓ Finish</button><button id="multi">☷ Multi</button><button id="copy">▣ Copy</button><button id="mirror">⇋ Mirror</button><button id="rotate">⟳ Rotate</button></div>
@@ -42,7 +43,7 @@ footer{justify-content:space-between;font-size:11px;color:#b8c8d3;border:0;borde
 <div class="group"><button id="propToggle" class="iconButton" title="Drawing Properties">⚙</button></div>
 </nav>
 <main><div class="tools"><button data-tool="select">↖</button><button data-tool="line">／</button><button data-tool="rect">▱</button><button data-tool="circle">◯</button><button data-tool="poly">⌁</button><button id="pan">✋</button></div>
-<section class="stage"><canvas id="cv" aria-label="2D CAD drawing area"></canvas><div class="overlay">MODEL SPACE · 4 × 4 FT STOCK · INCHES</div><div class="tip" id="tip">Choose a tool and drag to draw. Dimension prompts appear after drawing.</div></section>
+<section class="stage"><canvas id="cv" aria-label="2D CAD drawing area"></canvas><div class="quickHistory"><button id="quickUndo" type="button" title="Undo last drawing change">↶ Undo</button><button id="quickRedo" type="button" title="Redo last undone change">↷ Redo</button></div><div class="overlay">MODEL SPACE · 4 × 4 FT STOCK · INCHES</div><div class="tip" id="tip">Choose a tool and drag to draw. Dimension prompts appear after drawing.</div></section>
 <aside id="props"><div class="paneltitle">Drawing Properties <button id="closeProps">✕</button></div>
 <div class="sect"><h3>STOCK SIZE</h3><div class="field"><label>Width (in)</label><input id="stockW" type="number" value="48" min=".01"></div><div class="field"><label>Height (in)</label><input id="stockH" type="number" value="48" min=".01"></div><button id="applyStock">Apply Stock</button></div>
 <div class="sect"><h3>SELECTION</h3><div id="selectionInfo" class="muted">Nothing selected</div><div class="field"><label>X</label><input id="propX" type="number" step=".01"></div><div class="field"><label>Y</label><input id="propY" type="number" step=".01"></div><div class="field"><label>Width / R</label><input id="propW" type="number" step=".01"></div><div class="field"><label>Height</label><input id="propH" type="number" step=".01"></div><button id="applyProps">Apply Values</button> <button id="delete">Delete</button></div>
@@ -60,7 +61,7 @@ footer{justify-content:space-between;font-size:11px;color:#b8c8d3;border:0;borde
  <div id="aiDiagnostics" class="aiSetup" hidden><strong>Local diagnostics</strong><div id="aiDiagReport" class="aiDiag"></div><div class="aiTools"><button type="button" id="aiRunDiagnostics">Run diagnostics</button><button type="button" id="aiAskRepair">Ask AI to analyze results</button></div></div>
  <div id="aiPending" class="aiPending" hidden><strong>Proposed drawing changes</strong><div id="aiActionList"></div><div class="aiActions"><button id="aiDiscard">Discard</button><button id="aiApply">Apply to drawing</button></div></div>
  <form id="aiForm" class="aiForm"><textarea id="aiInput" rows="2" placeholder="Ask a question or describe what to draw…" required></textarea><button id="aiSend" type="submit">Send</button></form>
- <div class="aiFoot">Repair mode checks drawing geometry and can review attached app source. It cannot silently rewrite the installed app. Review every proposed drawing change.</div>
+ <div class="aiFoot">REPAIR BUILD 2 · Repair mode checks drawing geometry and can review attached app source. It cannot silently rewrite the installed app. Review every proposed drawing change.</div>
 </section>
 <div class="modalShade" id="modalShade"><div class="modal"><h3 id="modalTitle">Dimension</h3><p id="modalHelp"></p><div id="modalFields"></div><div class="modalActions"><button id="modalCancel">Cancel</button><button id="modalApply">Apply</button></div></div></div>
 <script>
@@ -68,7 +69,7 @@ footer{justify-content:space-between;font-size:11px;color:#b8c8d3;border:0;borde
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
 let E=[],sel=new Set(),tool='select',multi=false,drag=null,scale=14,ox=35,oy=35,grid=true,snapOn=true,snapMode='end',trimMode=false,filletState=null,rotate=null,undo=[],redo=[],polyPoints=[],pendingPrompt=null,panMode=false;
 const clone=x=>JSON.parse(JSON.stringify(x)),say=x=>$('tip').textContent=x;
-function refreshHistoryButtons(){ $('undoBtn').disabled=!undo.length; $('redoBtn').disabled=!redo.length; $('undoBtn').style.opacity=undo.length?'1':'.45'; $('redoBtn').style.opacity=redo.length?'1':'.45'; }
+function refreshHistoryButtons(){ for(const id of ['undoBtn','quickUndo']){$(id).disabled=!undo.length;if(id==='undoBtn')$(id).style.opacity=undo.length?'1':'.45'} for(const id of ['redoBtn','quickRedo']){$(id).disabled=!redo.length;if(id==='redoBtn')$(id).style.opacity=redo.length?'1':'.45'} }
 function hist(){undo.push(clone(E));if(undo.length>100)undo.shift();redo=[];refreshHistoryButtons()}
 function performUndo(){if(!undo.length)return say('Nothing to undo.');redo.push(clone(E));E=undo.pop();sel.clear();panel();draw();refreshHistoryButtons();say('Undo complete.')}
 function performRedo(){if(!redo.length)return say('Nothing to redo.');undo.push(clone(E));E=redo.pop();sel.clear();panel();draw();refreshHistoryButtons();say('Redo complete.')}
@@ -132,8 +133,8 @@ function rotatePoint(p,c,a){return{x:c.x+(p.x-c.x)*Math.cos(a)-(p.y-c.y)*Math.si
 function modal(title,help,fields,apply){pendingPrompt=apply;$('modalTitle').textContent=title;$('modalHelp').textContent=help||'';$('modalFields').innerHTML=fields.map((f,i)=>`<div class="promptField"><label for="promptField${i}">${f.label}</label><input id="promptField${i}" type="number" step="any" value="${f.value}" autocomplete="off"></div>`).join('');$('modalShade').classList.add('show');let first=$('modalFields').querySelector('input');if(first){first.focus();first.select()}$('modalFields').querySelectorAll('input').forEach(n=>n.addEventListener('keydown',e=>{if(e.key==='Enter')$('modalApply').click();if(e.key==='Escape')closeModal()}))}
 function closeModal(){ $('modalShade').classList.remove('show');pendingPrompt=null}
 $('modalCancel').onclick=closeModal;$('modalApply').onclick=()=>{let f=pendingPrompt,values=[...$('modalFields').querySelectorAll('input')].map(n=>n.value);closeModal();if(f)f(values)};
-function askLine(e){let len=Math.hypot(e.b.x-e.a.x,e.b.y-e.a.y),ang=norm(Math.atan2(e.b.y-e.a.y,e.b.x-e.a.x))*180/Math.PI;modal('Line dimensions','', [{label:'Degree',value:ang.toFixed(2)},{label:'Length (in)',value:len.toFixed(3)}],v=>{let a=Number(v[0]),l=Number(v[1]);if(!Number.isFinite(a)||!Number.isFinite(l)||!(l>0)){say('Enter a valid degree and a length greater than zero.');return}a=a*Math.PI/180;e.b={x:e.a.x+l*Math.cos(a),y:e.a.y+l*Math.sin(a)};panel();draw()})}
-function askCircle(e){modal('Circle size','', [{label:'Radius (in)',value:e.r.toFixed(3)}],v=>{let r=Number(v[0]);if(!Number.isFinite(r)||!(r>0)){say('Enter a radius greater than zero.');return}e.r=r;panel();draw()})}
+function askLine(e){let len=Math.hypot(e.b.x-e.a.x,e.b.y-e.a.y),ang=norm(Math.atan2(e.b.y-e.a.y,e.b.x-e.a.x))*180/Math.PI;modal('Line dimensions','Enter only the angle and finished line length.', [{label:'Degree',value:ang.toFixed(2)},{label:'Length (in)',value:len.toFixed(3)}],v=>{let a=Number(v[0]),l=Number(v[1]);if(!Number.isFinite(a)||!Number.isFinite(l)||!(l>0)){say('Enter a valid degree and a length greater than zero.');return}a=a*Math.PI/180;e.b={x:e.a.x+l*Math.cos(a),y:e.a.y+l*Math.sin(a)};panel();draw()})}
+function askCircle(e){modal('Circle size','Enter the circle radius in inches.', [{label:'Radius (in)',value:e.r.toFixed(3)}],v=>{let r=Number(v[0]);if(!Number.isFinite(r)||!(r>0)){say('Enter a radius greater than zero.');return}e.r=r;panel();draw()})}
 function intersectSegCircle(a,b,c,r){let dx=b.x-a.x,dy=b.y-a.y,fx=a.x-c.x,fy=a.y-c.y,A=dx*dx+dy*dy,B=2*(fx*dx+fy*dy),C=fx*fx+fy*fy-r*r,D=B*B-4*A*C;if(D<0||A<1e-12)return[];return[-1,1].map(k=>(-B+k*Math.sqrt(D))/(2*A)).filter(t=>t>1e-7&&t<1-1e-7).map(t=>({x:a.x+t*dx,y:a.y+t*dy,t}))}
 function lineLine(a,b,c,d){let dx=b.x-a.x,dy=b.y-a.y,ex=d.x-c.x,ey=d.y-c.y,den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)return[];let t=((c.x-a.x)*ey-(c.y-a.y)*ex)/den,u=((c.x-a.x)*dy-(c.y-a.y)*dx)/den;return t>1e-7&&t<1-1e-7&&u>=-1e-7&&u<=1+1e-7?[{x:a.x+t*dx,y:a.y+t*dy,t}]:[]}
 function intersections(a,b,exclude){let out=[];E.forEach((e,i)=>{if(i===exclude)return;if(e.t==='CIRCLE')out.push(...intersectSegCircle(a,b,e.c,e.r));else if(e.t==='LINE'||e.t==='POLY')segments(e).forEach(([c,d])=>out.push(...lineLine(a,b,c,d)));else if(e.t==='ARC')out.push(...intersectSegCircle(a,b,e.c,e.r).filter(q=>onArc(Math.atan2(q.y-e.c.y,q.x-e.c.x),e)))});return out}
@@ -174,7 +175,7 @@ $('grid').onclick=()=>{grid=!grid;$('grid').classList.toggle('active',grid);draw
 const snapNames={end:'Endpoint',mid:'Midpoint',center:'Center',quad:'Quadrant',intersection:'Intersection',nearest:'Nearest',none:'Off'};
 $('snapMode').value=snapMode;
 $('snapMode').onchange=()=>{snapMode=$('snapMode').value;say('Object snap: '+snapNames[snapMode]+'.');draw()};
-$('undoBtn').onclick=performUndo;$('redoBtn').onclick=performRedo;
+$('undoBtn').onclick=performUndo;$('redoBtn').onclick=performRedo;$('quickUndo').onclick=performUndo;$('quickRedo').onclick=performRedo;
 refreshHistoryButtons();
 $('trim').onclick=()=>{trimMode=!trimMode;filletState=null;$('trim').classList.toggle('active',trimMode);say(trimMode?'TRIM: tap a line or circle section between intersections.':'Trim off.')};
 function filletTwoLines(radius){
@@ -202,7 +203,7 @@ $('zoomAll').onclick=fit;$('propToggle').onclick=()=>{$('props').classList.toggl
 $('finishPoly').onclick=finishPoly;document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(rotate){E=rotate.originals;rotate=null;draw();say('Rotation cancelled.')}else if(polyPoints.length){polyPoints=[];draw();say('Polyline cancelled.')}else if(panMode){panMode=false;$('pan').classList.remove('active');say('Pan mode off.')}else if(trimMode){trimMode=false;$('trim').classList.remove('active');say('Trim off.')}else setTool('select')}
 const editing=e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
-if((e.ctrlKey||e.metaKey)&&!editing&&e.key.toLowerCase()==='z'){e.preventDefault();performUndo()}
+if((e.ctrlKey||e.metaKey)&&!editing&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)performRedo();else performUndo()}
 if((e.ctrlKey||e.metaKey)&&!editing&&e.key.toLowerCase()==='y'){e.preventDefault();performRedo()}});
 
 // PlasmaTouch AI: the browser talks only to a user-configured secure proxy.
