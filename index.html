@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17212b">
+<title>PlasmaTouch CAD/CAM · Test Build</title>
+<style>
+:root{color-scheme:dark;--bg:#111922;--panel:#1c2935;--panel2:#263746;--line:#405564;--text:#edf4f8;--muted:#a9bac7;--accent:#f29a45}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px system-ui}
+button,input,select{font:inherit;color:inherit;background:#2b3b49;border:1px solid #506575;border-radius:7px;padding:8px;min-height:40px}
+button{cursor:pointer}button:active,button.active{background:#17679c}input{background:#101a23;width:100%}
+#app{height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto}
+header,.toolbar,footer{display:flex;align-items:center;gap:7px;padding:7px 10px;background:#101923;border-bottom:1px solid var(--line)}
+header{justify-content:space-between}.brand{font-weight:800}.brand span{color:var(--accent)}
+.toolbar{overflow-x:auto;white-space:nowrap;background:var(--panel)}.group{display:flex;gap:5px;border-right:1px solid var(--line);padding-right:7px}.group button{min-width:49px;min-height:46px;font-size:11px}.ico{display:block;font-size:18px}
+main{display:grid;grid-template-columns:48px minmax(0,1fr);min-height:0;position:relative}.tools{background:var(--panel);display:flex;flex-direction:column;gap:5px;padding:5px}.tools button{font-size:20px}
+.stage{min-width:0;min-height:0;position:relative}canvas{width:100%;height:100%;display:block;touch-action:none}
+.overlay,.tip{position:absolute;pointer-events:none;font-size:11px;color:#c8d5de;background:#17232de8;border:1px solid #4b6272;border-radius:7px;padding:6px 9px}.overlay{top:8px;left:8px}.tip{bottom:8px;left:8px;max-width:88%}
+#propToggle{min-width:46px;min-height:46px;font-size:21px;padding:6px}.iconButton{display:grid;place-items:center}
+aside{position:absolute;right:0;top:0;bottom:0;width:min(290px,84vw);overflow:auto;background:var(--panel);border-left:1px solid #63798a;z-index:4;box-shadow:-12px 0 28px #0008;transform:translateX(105%);transition:transform .18s}
+aside.open{transform:translateX(0)}.paneltitle{padding:12px;background:var(--panel2);font-weight:700;display:flex;justify-content:space-between}.sect{padding:10px;border-bottom:1px solid var(--line)}.sect h3{font-size:12px;color:var(--accent);margin:0 0 9px}
+.field{display:grid;grid-template-columns:80px 1fr;gap:7px;align-items:center;margin:7px 0}.field label,.muted{font-size:11px;color:var(--muted)}.objlist{max-height:150px;overflow:auto}.obj{padding:7px;border-bottom:1px solid var(--line)}.obj.selected{background:#15547d}
+footer{justify-content:space-between;font-size:11px;color:#b8c8d3;border:0;border-top:1px solid var(--line)}
+.modalShade{position:fixed;inset:0;background:#0009;z-index:10;display:none;align-items:center;justify-content:center;padding:16px}.modalShade.show{display:flex}.modal{width:min(330px,94vw);background:#1c2935;border:1px solid #63798a;border-radius:12px;padding:14px;box-shadow:0 16px 40px #0009}.modal h3{margin:0 0 8px}.modal p{font-size:12px;color:var(--muted)}.modal input{margin:5px 0 10px}.promptField{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin:9px 0}.promptField label{font-size:13px;color:var(--muted)}.modalActions{display:flex;gap:8px;justify-content:flex-end}
+
+#aiToggle{background:#6b3c83;border-color:#a879c0;font-weight:800}#aiPanel{position:fixed;z-index:20;right:12px;top:72px;bottom:14px;width:min(410px,calc(100vw - 24px));background:#17232e;border:1px solid #667b8b;border-radius:13px;box-shadow:0 18px 48px #000b;display:none;grid-template-rows:auto auto auto 1fr auto auto auto auto;overflow:hidden}
+.aiModes{display:flex;gap:5px;padding:8px 10px;border-bottom:1px solid var(--line)}.aiModes button{flex:1;font-size:11px;padding:7px 4px;min-height:36px}.aiModes button.active{background:#6b3c83;border-color:#a879c0}.aiTools{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.aiTools button{font-size:11px;min-height:32px;padding:5px 8px}.aiDiag{font-size:11px;color:#c5d3dc;white-space:pre-wrap;background:#0f1a23;border:1px solid #405564;border-radius:7px;padding:7px;margin-top:7px;max-height:105px;overflow:auto}#aiPanel.open{display:grid}.aiHead{display:flex;justify-content:space-between;align-items:center;padding:11px;background:#293b4a;border-bottom:1px solid var(--line)}.aiHead small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.aiSetup{padding:9px 11px;border-bottom:1px solid var(--line)}.aiSetup label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.aiSetup input{min-height:35px;font-size:12px}.aiSetup small{display:block;color:#9eafbb;font-size:10px;margin-top:4px}.aiMessages{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}.aiMsg{padding:9px 10px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;font-size:13px;max-width:95%}.aiMsg.bot{background:#263947;align-self:flex-start}.aiMsg.user{background:#15547d;align-self:flex-end}.aiMsg.error{background:#5a2b2b}.aiForm{display:flex;gap:7px;padding:9px;border-top:1px solid var(--line)}.aiForm textarea{resize:vertical;min-height:44px;max-height:110px;flex:1;background:#0d1720;border:1px solid #506575;border-radius:8px;color:var(--text);padding:9px;font:inherit}.aiForm button{background:#6b3c83;min-width:66px}.aiFoot{padding:5px 10px;color:#aabac5;font-size:10px}.aiPending{padding:9px 11px;background:#243544;border-top:1px solid var(--line);font-size:12px}.aiPending strong{color:#f3b16c}.aiPending ul{margin:5px 0 8px;padding-left:20px}.aiActions{display:flex;justify-content:flex-end;gap:7px}.aiActions button:last-child{background:#17679c}
+
+@media(max-width:600px){.toolbar{padding:4px}.group button{min-width:45px}.field{grid-template-columns:65px 1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div><div class="brand">PLASMA<span>TOUCH</span> CAD/CAM</div><small>Tablet drawing workspace · Inches · 2D · Test Build</small></div><div style="display:flex;gap:4px"><button id="newBtn">New</button><button id="saveBtn">Save</button><button id="openBtn">Open</button><button id="aiToggle" title="Open PlasmaTouch AI">✦ AI</button><input id="fileInput" type="file" accept=".ptcad,.json,.dxf" hidden></div></header>
+<nav class="toolbar">
+<div class="group"><button data-tool="select" class="active"><span class="ico">↖</span>Select</button><button data-tool="line"><span class="ico">／</span>Line</button><button data-tool="rect"><span class="ico">▱</span>Rect</button><button data-tool="circle"><span class="ico">◯</span>Circle</button><button data-tool="poly"><span class="ico">⌁</span>Polyline</button></div>
+<div class="group"><button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button><button id="redoBtn" title="Redo (Ctrl+Y)" disabled>↷ Redo</button><button id="finishPoly">✓ Finish</button><button id="multi">☷ Multi</button><button id="copy">▣ Copy</button><button id="mirror">⇋ Mirror</button><button id="rotate">⟳ Rotate</button></div>
+<div class="group"><button id="measure">⌖ Measure</button><button id="trim">✂ Trim</button><button id="fillet">⌒ Fillet</button><button id="zoomAll">▣ Zoom All</button></div>
+<div class="group"><button id="dxfIn">DXF In</button><button id="dxfOut">DXF Out</button><button id="svgOut">SVG Out</button></div>
+<div class="group"><button id="grid">▦ Grid</button><button id="snapToggle" class="active">⌖ Snap</button><label for="snapMode" class="muted" style="align-self:center">Mode</label><select id="snapMode" aria-label="Object snap mode"><option value="end">Endpoint</option><option value="mid">Midpoint</option><option value="center">Center</option><option value="quad">Quadrant</option><option value="intersection">Intersection</option><option value="nearest">Nearest</option><option value="none">Off</option></select></div>
+<div class="group"><button id="propToggle" class="iconButton" title="Drawing Properties">⚙</button></div>
+</nav>
+<main><div class="tools"><button data-tool="select">↖</button><button data-tool="line">／</button><button data-tool="rect">▱</button><button data-tool="circle">◯</button><button data-tool="poly">⌁</button><button id="pan">✋</button></div>
+<section class="stage"><canvas id="cv" aria-label="2D CAD drawing area"></canvas><div class="overlay">MODEL SPACE · 4 × 4 FT STOCK · INCHES</div><div class="tip" id="tip">Choose a tool and drag to draw. Dimension prompts appear after drawing.</div></section>
+<aside id="props"><div class="paneltitle">Drawing Properties <button id="closeProps">✕</button></div>
+<div class="sect"><h3>STOCK SIZE</h3><div class="field"><label>Width (in)</label><input id="stockW" type="number" value="48" min=".01"></div><div class="field"><label>Height (in)</label><input id="stockH" type="number" value="48" min=".01"></div><button id="applyStock">Apply Stock</button></div>
+<div class="sect"><h3>SELECTION</h3><div id="selectionInfo" class="muted">Nothing selected</div><div class="field"><label>X</label><input id="propX" type="number" step=".01"></div><div class="field"><label>Y</label><input id="propY" type="number" step=".01"></div><div class="field"><label>Width / R</label><input id="propW" type="number" step=".01"></div><div class="field"><label>Height</label><input id="propH" type="number" step=".01"></div><button id="applyProps">Apply Values</button> <button id="delete">Delete</button></div>
+<div class="sect"><h3>OBJECTS</h3><div id="objects" class="objlist muted">No objects</div></div>
+<div class="sect"><h3>PLASMA JOB</h3><div class="field"><label>Kerf (in)</label><input id="kerf" value=".060"></div><div class="field"><label>Feed (IPM)</label><input id="feed" value="120"></div><div class="muted">Drawing and file export only. This app does not connect to or command a DHC2 controller.</div></div></aside></main>
+<footer><span id="coords">X 0.00 · Y 0.00</span><span id="count">0 objects</span><span id="statusText">Ready</span></footer>
+</div>
+<section id="aiPanel" aria-label="PlasmaTouch AI Assistant">
+ <div class="aiHead"><div><strong>✦ PLASMA TOUCH AI</strong><small>CAD helper · Drawing assistant</small></div><button id="aiClose" aria-label="Close AI">✕</button></div>
+ <div class="aiSetup"><label for="aiEndpoint">Secure AI service URL</label><input id="aiEndpoint" type="url" placeholder="Paste your secure Worker URL here"><small>Your API key stays on the secure service, not in this app.</small>
+  <div class="aiTools"><button type="button" id="aiAttachCode">Attach app HTML for code review</button><input id="aiCodeFile" type="file" accept=".html,.htm,.js" hidden><span id="aiCodeStatus" class="muted">No source attached</span></div>
+ </div>
+ <div class="aiModes"><button type="button" data-ai-mode="chat" class="active">Chat</button><button type="button" data-ai-mode="cad">CAD Operator</button><button type="button" data-ai-mode="repair">Repair Technician</button></div>
+ <div id="aiMessages" class="aiMessages"><div class="aiMsg bot">Hi! I can answer CAD questions and help create or edit 2D geometry. Try “Draw a 5-inch circle” or “Make a 6 by 4 rectangle.” Drawing changes will be shown for approval before I apply them.</div></div>
+ <div id="aiDiagnostics" class="aiSetup" hidden><strong>Local diagnostics</strong><div id="aiDiagReport" class="aiDiag"></div><div class="aiTools"><button type="button" id="aiRunDiagnostics">Run diagnostics</button><button type="button" id="aiAskRepair">Ask AI to analyze results</button></div></div>
+ <div id="aiPending" class="aiPending" hidden><strong>Proposed drawing changes</strong><div id="aiActionList"></div><div class="aiActions"><button id="aiDiscard">Discard</button><button id="aiApply">Apply to drawing</button></div></div>
+ <form id="aiForm" class="aiForm"><textarea id="aiInput" rows="2" placeholder="Ask a question or describe what to draw…" required></textarea><button id="aiSend" type="submit">Send</button></form>
+ <div class="aiFoot">Repair mode checks drawing geometry and can review attached app source. It cannot silently rewrite the installed app. Review every proposed drawing change.</div>
+</section>
+<div class="modalShade" id="modalShade"><div class="modal"><h3 id="modalTitle">Dimension</h3><p id="modalHelp"></p><div id="modalFields"></div><div class="modalActions"><button id="modalCancel">Cancel</button><button id="modalApply">Apply</button></div></div></div>
+<script>
+(()=> {
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+let E=[],sel=new Set(),tool='select',multi=false,drag=null,scale=14,ox=35,oy=35,grid=true,snapOn=true,snapMode='end',trimMode=false,filletState=null,rotate=null,undo=[],redo=[],polyPoints=[],pendingPrompt=null,panMode=false;
+const clone=x=>JSON.parse(JSON.stringify(x)),say=x=>$('tip').textContent=x;
+function refreshHistoryButtons(){ $('undoBtn').disabled=!undo.length; $('redoBtn').disabled=!redo.length; $('undoBtn').style.opacity=undo.length?'1':'.45'; $('redoBtn').style.opacity=redo.length?'1':'.45'; }
+function hist(){undo.push(clone(E));if(undo.length>100)undo.shift();redo=[];refreshHistoryButtons()}
+function performUndo(){if(!undo.length)return say('Nothing to undo.');redo.push(clone(E));E=undo.pop();sel.clear();panel();draw();refreshHistoryButtons();say('Undo complete.')}
+function performRedo(){if(!redo.length)return say('Nothing to redo.');undo.push(clone(E));E=redo.pop();sel.clear();panel();draw();refreshHistoryButtons();say('Redo complete.')}
+function W(x,y){return{x:(x-ox)/scale,y:(oy-y)/scale}} function S(p){return{x:ox+p.x*scale,y:oy-p.y*scale}}
+function box(e){if(e.t==='LINE')return{x:Math.min(e.a.x,e.b.x),y:Math.min(e.a.y,e.b.y),w:Math.abs(e.a.x-e.b.x),h:Math.abs(e.a.y-e.b.y)};if(e.t==='CIRCLE'||e.t==='ARC')return{x:e.c.x-e.r,y:e.c.y-e.r,w:2*e.r,h:2*e.r};let X=e.p.map(p=>p.x),Y=e.p.map(p=>p.y);return{x:Math.min(...X),y:Math.min(...Y),w:Math.max(...X)-Math.min(...X),h:Math.max(...Y)-Math.min(...Y)}}
+function norm(a){a%=Math.PI*2;return a<0?a+Math.PI*2:a}
+function arcPoint(e,a){return{x:e.c.x+e.r*Math.cos(a),y:e.c.y+e.r*Math.sin(a)}}
+function snap(p){
+ if(!snapOn||snapMode==='none')return p;
+ let best=null,d=18/scale;
+ const offer=q=>{if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y))return;let z=Math.hypot(q.x-p.x,q.y-p.y);if(z<d){d=z;best={x:q.x,y:q.y}}};
+ const closest=(q,a,b)=>{let dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.y-a.y)*dy)/(dx*dx+dy*dy||1)));return{x:a.x+t*dx,y:a.y+t*dy}};
+ E.forEach(e=>{
+  if(snapMode==='end'){
+   if(e.t==='LINE'){offer(e.a);offer(e.b)}
+   else if(e.t==='ARC'){offer(arcPoint(e,e.start));offer(arcPoint(e,e.end))}
+   else if(e.t==='POLY')e.p.forEach(offer);
+  }
+  if(snapMode==='mid'){
+   if(e.t==='LINE')offer({x:(e.a.x+e.b.x)/2,y:(e.a.y+e.b.y)/2});
+   if(e.t==='POLY')segments(e).forEach(([a,b])=>offer({x:(a.x+b.x)/2,y:(a.y+b.y)/2}));
+   if(e.t==='ARC'){let span=e.ccw?norm(e.end-e.start):-norm(e.start-e.end);offer(arcPoint(e,e.start+span/2))}
+  }
+  if(snapMode==='center'&&(e.t==='CIRCLE'||e.t==='ARC'))offer(e.c);
+  if(snapMode==='quad'&&(e.t==='CIRCLE'||e.t==='ARC'))[0,Math.PI/2,Math.PI,Math.PI*1.5].forEach(a=>offer(arcPoint(e,a)));
+  if(snapMode==='nearest'){
+   if(e.t==='LINE')offer(closest(p,e.a,e.b));
+   if(e.t==='POLY')segments(e).forEach(([a,b])=>offer(closest(p,a,b)));
+   if(e.t==='CIRCLE'||e.t==='ARC'){let a=Math.atan2(p.y-e.c.y,p.x-e.c.x);if(e.t==='CIRCLE'||onArc(a,e))offer(arcPoint(e,a))}
+  }
+ });
+ if(snapMode==='intersection'){
+  E.forEach((e,i)=>{
+   if(e.t==='LINE'||e.t==='POLY')segments(e).forEach(([a,b])=>intersections(a,b,i).forEach(offer));
+   if((e.t==='CIRCLE'||e.t==='ARC'))E.forEach((o,j)=>{if(j<=i||!(o.t==='CIRCLE'||o.t==='ARC'))return;let dx=o.c.x-e.c.x,dy=o.c.y-e.c.y,L=Math.hypot(dx,dy);if(L<1e-9||L>e.r+o.r||L<Math.abs(e.r-o.r))return;let x=(e.r*e.r-o.r*o.r+L*L)/(2*L),h=Math.sqrt(Math.max(0,e.r*e.r-x*x)),ux=dx/L,uy=dy/L,bx=e.c.x+x*ux,by=e.c.y+x*uy,pts=[{x:bx-h*uy,y:by+h*ux},{x:bx+h*uy,y:by-h*ux}];pts.forEach(q=>{let aa=Math.atan2(q.y-e.c.y,q.x-e.c.x),ab=Math.atan2(q.y-o.c.y,q.x-o.c.x);if((e.t==='CIRCLE'||onArc(aa,e))&&(o.t==='CIRCLE'||onArc(ab,o)))offer(q)})});
+  });
+ }
+ return best||p;
+}
+function path(e){if(e.t==='LINE'){let a=S(e.a),b=S(e.b);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}else if(e.t==='CIRCLE'){let p=S(e.c);ctx.arc(p.x,p.y,e.r*scale,0,Math.PI*2)}else if(e.t==='ARC'){let p=S(e.c);ctx.arc(p.x,p.y,e.r*scale,-e.start,-e.end,!e.ccw)}else e.p.forEach((v,i)=>{let p=S(v);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)});if(e.closed)ctx.closePath()}
+function draw(){let w=cv.clientWidth,h=cv.clientHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#121b23';ctx.fillRect(0,0,w,h);
+if(grid){let step=scale<7?5:1,x0=Math.floor(W(0,h).x/step)*step,x1=W(w,0).x,y0=Math.floor(W(0,0).y/step)*step,y1=W(0,h).y;ctx.lineWidth=1;for(let x=x0;x<x1;x+=step){let q=S({x,y:0});ctx.strokeStyle=Math.abs(x%5)<.001?'#344653':'#253540';ctx.beginPath();ctx.moveTo(q.x,0);ctx.lineTo(q.x,h);ctx.stroke()}for(let y=y1;y<y0;y+=step){let q=S({x:0,y});ctx.strokeStyle=Math.abs(y%5)<.001?'#344653':'#253540';ctx.beginPath();ctx.moveTo(0,q.y);ctx.lineTo(w,q.y);ctx.stroke()}}
+let a=S({x:0,y:0}),b=S({x:+$('stockW').value||48,y:+$('stockH').value||48});ctx.strokeStyle='#7b8f9d';ctx.lineWidth=1.5;ctx.strokeRect(a.x,b.y,b.x-a.x,a.y-b.y);
+E.forEach((e,i)=>{ctx.strokeStyle=sel.has(i)?'#f5a14d':'#55c5d8';ctx.lineWidth=sel.has(i)?2.6:1.8;ctx.beginPath();path(e);ctx.stroke()});
+if(drag?.preview){ctx.strokeStyle='#f3c17f';ctx.setLineDash([5,4]);ctx.beginPath();path(drag.preview);ctx.stroke();ctx.setLineDash([])}
+if(rotate){let q=S(rotate.pivot);ctx.strokeStyle='#ffb45d';ctx.beginPath();ctx.arc(q.x,q.y,7,0,Math.PI*2);ctx.moveTo(q.x-12,q.y);ctx.lineTo(q.x+12,q.y);ctx.moveTo(q.x,q.y-12);ctx.lineTo(q.x,q.y+12);ctx.stroke();ctx.fillStyle='#ffca87';ctx.fillText('Rotate '+rotate.angle.toFixed(1)+'°',q.x+12,q.y-12)}
+$('count').textContent=E.length+' objects'}
+function pos(e){let r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function segdist(p,a,b){let dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
+function onArc(a,e){let s=norm(e.start),q=norm(a),span=e.ccw?norm(e.end-s):norm(s-e.end),part=e.ccw?norm(q-s):norm(s-q);return part<=span+1e-7}
+function arcDist(p,e){let a=Math.atan2(p.y-e.c.y,p.x-e.c.x);if(onArc(a,e))return Math.abs(Math.hypot(p.x-e.c.x,p.y-e.c.y)-e.r);return Math.min(...[e.start,e.end].map(t=>Math.hypot(p.x-arcPoint(e,t).x,p.y-arcPoint(e,t).y)))}
+function segments(e){if(e.t==='LINE')return[[e.a,e.b]];if(e.t==='POLY')return Array.from({length:e.closed?e.p.length:Math.max(0,e.p.length-1)},(_,i)=>[e.p[i],e.p[(i+1)%e.p.length]]);return[]}
+function nearest(p){let best=-1,d=13/scale;E.forEach((e,i)=>{let z=Infinity;if(e.t==='LINE')z=segdist(p,e.a,e.b);if(e.t==='CIRCLE')z=Math.abs(Math.hypot(p.x-e.c.x,p.y-e.c.y)-e.r);if(e.t==='ARC')z=arcDist(p,e);if(e.t==='POLY')segments(e).forEach(([a,b])=>z=Math.min(z,segdist(p,a,b)));if(z<d){d=z;best=i}});return best}
+function panel(){let list=[...sel].sort((a,b)=>a-b);$('selectionInfo').textContent=list.length?list.length+' object(s) selected':'Nothing selected';if(list.length){let bs=list.map(i=>box(E[i])),x=Math.min(...bs.map(b=>b.x)),y=Math.min(...bs.map(b=>b.y)),r=Math.max(...bs.map(b=>b.x+b.w)),t=Math.max(...bs.map(b=>b.y+b.h));$('propX').value=x.toFixed(3);$('propY').value=y.toFixed(3);$('propW').value=(r-x).toFixed(3);$('propH').value=(t-y).toFixed(3)}$('objects').innerHTML=E.map((e,i)=>`<div class="obj ${sel.has(i)?'selected':''}" data-i="${i}">${i+1}. ${e.t}${sel.has(i)?' · selected':''}</div>`).join('')||'No objects';$('objects').querySelectorAll('[data-i]').forEach(n=>n.onclick=()=>{if(!multi)sel.clear();sel.add(+n.dataset.i);panel();draw()})}
+function add(e){hist();E.push(e);sel=new Set([E.length-1]);panel();draw()}
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));say('Draw '+t+'.')}
+function resize(){let r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(d,0,0,d,0,0);draw()}
+function fit(){let sw=Math.max(1,+$('stockW').value||48),sh=Math.max(1,+$('stockH').value||48),x=0,y=0,r=sw,t=sh;if(E.length){let bs=E.map(box);x=Math.min(x,...bs.map(b=>b.x));y=Math.min(y,...bs.map(b=>b.y));r=Math.max(r,...bs.map(b=>b.x+b.w));t=Math.max(t,...bs.map(b=>b.y+b.h))}let pad=45,ww=Math.max(1,cv.clientWidth-pad*2),hh=Math.max(1,cv.clientHeight-pad*2);scale=Math.max(1,Math.min(ww/Math.max(r-x,1),hh/Math.max(t-y,1),35));ox=(cv.clientWidth-(r-x)*scale)/2-x*scale;oy=(cv.clientHeight+(t-y)*scale)/2+y*scale;draw()}
+function transform(e,fn){if(e.t==='LINE'){e.a=fn(e.a);e.b=fn(e.b)}else if(e.t==='CIRCLE')e.c=fn(e.c);else if(e.t==='ARC'){let a=fn(arcPoint(e,e.start)),b=fn(arcPoint(e,e.end)),c=fn(e.c);e.c=c;e.start=Math.atan2(a.y-c.y,a.x-c.x);e.end=Math.atan2(b.y-c.y,b.x-c.x)}else e.p=e.p.map(fn)}
+function rotatePoint(p,c,a){return{x:c.x+(p.x-c.x)*Math.cos(a)-(p.y-c.y)*Math.sin(a),y:c.y+(p.x-c.x)*Math.sin(a)+(p.y-c.y)*Math.cos(a)}}
+function modal(title,help,fields,apply){pendingPrompt=apply;$('modalTitle').textContent=title;$('modalHelp').textContent=help||'';$('modalFields').innerHTML=fields.map((f,i)=>`<div class="promptField"><label for="promptField${i}">${f.label}</label><input id="promptField${i}" type="number" step="any" value="${f.value}" autocomplete="off"></div>`).join('');$('modalShade').classList.add('show');let first=$('modalFields').querySelector('input');if(first){first.focus();first.select()}$('modalFields').querySelectorAll('input').forEach(n=>n.addEventListener('keydown',e=>{if(e.key==='Enter')$('modalApply').click();if(e.key==='Escape')closeModal()}))}
+function closeModal(){ $('modalShade').classList.remove('show');pendingPrompt=null}
+$('modalCancel').onclick=closeModal;$('modalApply').onclick=()=>{let f=pendingPrompt,values=[...$('modalFields').querySelectorAll('input')].map(n=>n.value);closeModal();if(f)f(values)};
+function askLine(e){let len=Math.hypot(e.b.x-e.a.x,e.b.y-e.a.y),ang=norm(Math.atan2(e.b.y-e.a.y,e.b.x-e.a.x))*180/Math.PI;modal('Line dimensions','', [{label:'Degree',value:ang.toFixed(2)},{label:'Length (in)',value:len.toFixed(3)}],v=>{let a=Number(v[0]),l=Number(v[1]);if(!Number.isFinite(a)||!Number.isFinite(l)||!(l>0)){say('Enter a valid degree and a length greater than zero.');return}a=a*Math.PI/180;e.b={x:e.a.x+l*Math.cos(a),y:e.a.y+l*Math.sin(a)};panel();draw()})}
+function askCircle(e){modal('Circle size','', [{label:'Radius (in)',value:e.r.toFixed(3)}],v=>{let r=Number(v[0]);if(!Number.isFinite(r)||!(r>0)){say('Enter a radius greater than zero.');return}e.r=r;panel();draw()})}
+function intersectSegCircle(a,b,c,r){let dx=b.x-a.x,dy=b.y-a.y,fx=a.x-c.x,fy=a.y-c.y,A=dx*dx+dy*dy,B=2*(fx*dx+fy*dy),C=fx*fx+fy*fy-r*r,D=B*B-4*A*C;if(D<0||A<1e-12)return[];return[-1,1].map(k=>(-B+k*Math.sqrt(D))/(2*A)).filter(t=>t>1e-7&&t<1-1e-7).map(t=>({x:a.x+t*dx,y:a.y+t*dy,t}))}
+function lineLine(a,b,c,d){let dx=b.x-a.x,dy=b.y-a.y,ex=d.x-c.x,ey=d.y-c.y,den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)return[];let t=((c.x-a.x)*ey-(c.y-a.y)*ex)/den,u=((c.x-a.x)*dy-(c.y-a.y)*dx)/den;return t>1e-7&&t<1-1e-7&&u>=-1e-7&&u<=1+1e-7?[{x:a.x+t*dx,y:a.y+t*dy,t}]:[]}
+function intersections(a,b,exclude){let out=[];E.forEach((e,i)=>{if(i===exclude)return;if(e.t==='CIRCLE')out.push(...intersectSegCircle(a,b,e.c,e.r));else if(e.t==='LINE'||e.t==='POLY')segments(e).forEach(([c,d])=>out.push(...lineLine(a,b,c,d)));else if(e.t==='ARC')out.push(...intersectSegCircle(a,b,e.c,e.r).filter(q=>onArc(Math.atan2(q.y-e.c.y,q.x-e.c.x),e)))});return out}
+function trimAt(p){let i=nearest(p);if(i<0)return say('Tap the curve or line to trim.');let e=E[i];if(e.t==='LINE'){let dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,L=dx*dx+dy*dy,t=((p.x-e.a.x)*dx+(p.y-e.a.y)*dy)/(L||1),cuts=intersections(e.a,e.b,i).map(q=>({...q,t:((q.x-e.a.x)*dx+(q.y-e.a.y)*dy)/(L||1)})).sort((a,b)=>a.t-b.t);if(cuts.length<2)return say('This line needs two intersections; tap the section between them.');let k=cuts.findIndex((q,j)=>j<cuts.length-1&&t>=q.t&&t<=cuts[j+1].t);if(k<0)return say('Tap between two intersections.');hist();let lo=cuts[k],hi=cuts[k+1],pieces=[];if(lo.t>1e-6)pieces.push({t:'LINE',a:clone(e.a),b:{x:lo.x,y:lo.y}});if(hi.t<1-1e-6)pieces.push({t:'LINE',a:{x:hi.x,y:hi.y},b:clone(e.b)});E.splice(i,1,...pieces);sel=new Set(pieces.map((_,j)=>i+j));panel();draw();return say('Trimmed line section.')}
+if(e.t==='CIRCLE'){let cuts=[];E.forEach((o,j)=>{if(j===i)return;if(o.t==='LINE'||o.t==='POLY')segments(o).forEach(([a,b])=>intersectSegCircle(a,b,e.c,e.r).forEach(q=>cuts.push(norm(Math.atan2(q.y-e.c.y,q.x-e.c.x)))));if(o.t==='CIRCLE'){let dx=o.c.x-e.c.x,dy=o.c.y-e.c.y,d=Math.hypot(dx,dy);if(d>1e-8&&d<=e.r+o.r&&d>=Math.abs(e.r-o.r)){let x=(e.r*e.r-o.r*o.r+d*d)/(2*d),h=Math.sqrt(Math.max(0,e.r*e.r-x*x)),xm=e.c.x+x*dx/d,ym=e.c.y+x*dy/d;cuts.push(norm(Math.atan2(ym+h*dx/d-e.c.y,xm-h*dy/d-e.c.x)),norm(Math.atan2(ym-h*dx/d-e.c.y,xm+h*dy/d-e.c.x)))}}});cuts.sort((a,b)=>a-b);cuts=cuts.filter((v,j)=>!j||v-cuts[j-1]>1e-5);if(cuts.length<2)return say('Need two intersections on this circle.');let angle=norm(Math.atan2(p.y-e.c.y,p.x-e.c.x)),k=-1;for(let j=0;j<cuts.length;j++)if(norm(angle-cuts[j])<norm(cuts[(j+1)%cuts.length]-cuts[j])){if(norm(angle-cuts[j])<=norm(cuts[(j+1)%cuts.length]-cuts[j])+1e-7)k=j}if(k<0)return say('Tap the circle section between intersections.');let lo=cuts[k],hi=cuts[(k+1)%cuts.length];hist();E[i]={t:'ARC',c:clone(e.c),r:e.r,start:hi,end:lo,ccw:true};sel=new Set([i]);panel();draw();return say('Circle section trimmed into an arc.')}
+say('Trim currently supports lines and circles; select a line or circle.')}
+function finishPoly(){if(polyPoints.length>=2){add({t:'POLY',p:clone(polyPoints),closed:false});polyPoints=[];setTool('select')}else{polyPoints=[];say('Polyline cancelled.')}draw()}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);let s=pos(e),p=snap(W(s.x,s.y));if(panMode){drag={kind:'pan',last:s};return}if(rotate){if(rotate.stage==='pivot'){rotate.pivot=W(s.x,s.y);rotate.stage='drag';say('Pivot set. Drag around it to rotate.');draw();return}let v=W(s.x,s.y);if(Math.hypot(v.x-rotate.pivot.x,v.y-rotate.pivot.y)>.02){rotate.start=Math.atan2(v.y-rotate.pivot.y,v.x-rotate.pivot.x);rotate.pointer=true}return}
+if(trimMode){trimAt(p);return}if(filletState){filletState=null;say('Fillet helper cancelled; use two line segments and set radius in the prompt.');return}
+if(tool==='poly'){if(e.detail>1&&polyPoints.length>1){finishPoly();return}polyPoints.push(p);say('Polyline: tap points, then press Finish.');draw();return}
+if(tool==='select'){let i=nearest(p);if(i>=0){if(!multi&&!sel.has(i))sel.clear();sel.add(i);drag={kind:'move',last:W(s.x,s.y),ids:[...sel],before:clone(E)}}else if(!multi)sel.clear();panel();draw();return}
+drag={kind:'draw',start:p,tool,preview:null}});
+cv.addEventListener('pointermove',e=>{let s=pos(e),raw=W(s.x,s.y),p=snap(raw);$('coords').textContent=`X ${raw.x.toFixed(2)} · Y ${raw.y.toFixed(2)}`;
+if(rotate?.pointer){let a=Math.atan2(raw.y-rotate.pivot.y,raw.x-rotate.pivot.x),ang=a-rotate.start;while(ang>Math.PI)ang-=2*Math.PI;while(ang< -Math.PI)ang+=2*Math.PI;rotate.angle=ang*180/Math.PI;E=clone(rotate.originals);rotate.ids.forEach(i=>transform(E[i],q=>rotatePoint(q,rotate.pivot,ang)));draw();return}
+if(!drag)return;if(drag.kind==='pan'){ox+=s.x-drag.last.x;oy+=s.y-drag.last.y;drag.last=s;draw();return}if(drag.kind==='move'){let now=raw,dx=now.x-drag.last.x,dy=now.y-drag.last.y;drag.ids.forEach(i=>transform(E[i],q=>({x:q.x+dx,y:q.y+dy})));drag.last=now;draw();return}
+let a=drag.start;if(drag.tool==='line')drag.preview={t:'LINE',a,b:p};if(drag.tool==='circle')drag.preview={t:'CIRCLE',c:a,r:Math.hypot(p.x-a.x,p.y-a.y)};if(drag.tool==='rect')drag.preview={t:'POLY',closed:true,p:[a,{x:p.x,y:a.y},p,{x:a.x,y:p.y}]};draw()});
+function finishRotate(){let r=rotate;rotate=null;if(r.pointer&&Math.abs(r.angle)>.001){undo.push(r.originals);redo=[];refreshHistoryButtons();say('Rotated '+r.angle.toFixed(1)+' degrees.')}else{E=r.originals;say('Rotation cancelled.')}panel();draw()}
+cv.addEventListener('pointerup',e=>{if(rotate?.pointer){finishRotate();return}if(!drag)return;let d=drag;drag=null;if(d.kind==='pan'){draw();return}if(d.kind==='move'){if(JSON.stringify(d.before)!==JSON.stringify(E)){undo.push(d.before);redo=[];refreshHistoryButtons()}panel();draw();return}
+let p=snap(W(pos(e).x,pos(e).y));if(d.tool==='line'&&Math.hypot(p.x-d.start.x,p.y-d.start.y)>.01){let ent={t:'LINE',a:d.start,b:p};add(ent);askLine(ent)}
+else if(d.tool==='circle'&&Math.hypot(p.x-d.start.x,p.y-d.start.y)>.01){let ent={t:'CIRCLE',c:d.start,r:Math.hypot(p.x-d.start.x,p.y-d.start.y)};add(ent);askCircle(ent)}
+else if(d.tool==='rect'&&Math.abs(p.x-d.start.x)>.01&&Math.abs(p.y-d.start.y)>.01)add({t:'POLY',closed:true,p:[d.start,{x:p.x,y:d.start.y},p,{x:d.start.x,y:p.y}]});
+if(d.tool!=='select')setTool('select');draw()});
+cv.addEventListener('wheel',e=>{e.preventDefault();let s=pos(e),p=W(s.x,s.y),f=e.deltaY<0?1.12:.89;scale=Math.max(2,Math.min(120,scale*f));ox=s.x-p.x*scale;oy=s.y+p.y*scale;draw()},{passive:false});
+$('newBtn').onclick=()=>{if(confirm('Start a new drawing?')){hist();E=[];sel.clear();panel();fit()}};
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
+$('saveBtn').onclick=()=>download('PlasmaTouch.ptcad',JSON.stringify({app:'PlasmaTouch',version:3,stock:{w:+$('stockW').value,h:+$('stockH').value},entities:E},null,2),'application/json');
+$('openBtn').onclick=()=>$('fileInput').click();$('dxfIn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let txt=await f.text();if(f.name.toLowerCase().endsWith('.dxf')){let a=txt.split(/\r?\n/).map(x=>x.trim()),out=[];for(let i=0;i<a.length-1;i++){if(a[i]==='0'&&a[i+1]==='LINE'){let d={};for(let j=i+2;j<a.length-1&&a[j]!=='0';j+=2)d[a[j]]=a[j+1];out.push({t:'LINE',a:{x:+d['10'],y:+d['20']},b:{x:+d['11'],y:+d['21']}})}else if(a[i]==='0'&&a[i+1]==='CIRCLE'){let d={};for(let j=i+2;j<a.length-1&&a[j]!=='0';j+=2)d[a[j]]=a[j+1];out.push({t:'CIRCLE',c:{x:+d['10'],y:+d['20']},r:+d['40']})}}hist();E=out}else{let d=JSON.parse(txt);hist();E=d.entities||[];if(d.stock){$('stockW').value=d.stock.w||48;$('stockH').value=d.stock.h||48}}sel.clear();panel();fit();say('Drawing opened.')}catch(err){alert('Could not open this file. Use a PlasmaTouch JSON/PTCAD or basic DXF with LINE and CIRCLE entities.')}e.target.value=''};
+$('multi').onclick=()=>{multi=!multi;$('multi').classList.toggle('active',multi);say(multi?'Multi-select on.':'Multi-select off.')};
+$('copy').onclick=()=>{let ids=[...sel];if(!ids.length)return say('Select objects to copy.');hist();let n=E.length;ids.forEach(i=>{let e=clone(E[i]);transform(e,p=>({x:p.x+1,y:p.y+1}));E.push(e)});sel=new Set(Array.from({length:E.length-n},(_,k)=>n+k));panel();draw()};
+$('mirror').onclick=()=>{let ids=[...sel];if(!ids.length)return say('Select objects first.');let ax=(prompt('Mirror about V vertical or H horizontal?','V')||'').toUpperCase();if(!['V','H'].includes(ax))return;let bs=ids.map(i=>box(E[i])),cx=(Math.min(...bs.map(b=>b.x))+Math.max(...bs.map(b=>b.x+b.w)))/2,cy=(Math.min(...bs.map(b=>b.y))+Math.max(...bs.map(b=>b.y+b.h)))/2;hist();let n=E.length;ids.forEach(i=>{let e=clone(E[i]);transform(e,p=>({x:ax==='V'?2*cx-p.x:p.x,y:ax==='H'?2*cy-p.y:p.y}));E.push(e)});sel=new Set(Array.from({length:E.length-n},(_,k)=>n+k));panel();draw()};
+$('rotate').onclick=()=>{let ids=[...sel];if(!ids.length)return say('Select objects to rotate first.');rotate={stage:'pivot',ids,originals:clone(E),pivot:null,start:null,angle:0,pointer:false};say('Tap rotation pivot, then drag around it.');draw()};
+$('measure').onclick=()=>{let ids=[...sel];if(!ids.length)return say('Select objects to measure.');let length=0,area=0;ids.forEach(i=>{let e=E[i];if(e.t==='LINE')length+=Math.hypot(e.b.x-e.a.x,e.b.y-e.a.y);if(e.t==='CIRCLE'){length+=2*Math.PI*e.r;area+=Math.PI*e.r*e.r}if(e.t==='ARC')length+=e.r*norm(e.end-e.start);if(e.t==='POLY'){segments(e).forEach(([a,b])=>length+=Math.hypot(b.x-a.x,b.y-a.y));if(e.closed){let z=0;e.p.forEach((a,j)=>{let b=e.p[(j+1)%e.p.length];z+=a.x*b.y-b.x*a.y});area+=Math.abs(z/2)}}});alert(`Objects: ${ids.length}\nTotal length/perimeter: ${length.toFixed(3)} in\nArea: ${area.toFixed(3)} sq in`)};
+$('delete').onclick=()=>{let ids=[...sel].sort((a,b)=>b-a);if(!ids.length)return;hist();ids.forEach(i=>E.splice(i,1));sel.clear();panel();draw()};
+$('applyProps').onclick=()=>{let ids=[...sel];if(ids.length!==1)return say('Select one object to edit properties.');let e=E[ids[0]],b=box(e),x=+$('propX').value||0,y=+$('propY').value||0,w=+$('propW').value||0,h=+$('propH').value||0;hist();let f=p=>({x:x+(p.x-b.x)*(w/(b.w||1)),y:y+(p.y-b.y)*(h/(b.h||1))});if(e.t==='CIRCLE'||e.t==='ARC'){e.c={x:x+w/2,y:y+h/2};e.r=Math.max(.001,Math.min(w,h)/2)}else transform(e,f);panel();draw()};
+$('applyStock').onclick=()=>{let w=+$('stockW').value,h=+$('stockH').value;if(!(w>0&&h>0&&Number.isFinite(w)&&Number.isFinite(h)))return say('Enter positive stock dimensions.');fit();say(`Stock set to ${w} × ${h} inches.`)};
+$('grid').onclick=()=>{grid=!grid;$('grid').classList.toggle('active',grid);draw()};$('snapToggle').onclick=()=>{snapOn=!snapOn;$('snapToggle').classList.toggle('active',snapOn);say('Object snap '+(snapOn?'on':'off')+'.');draw()};
+const snapNames={end:'Endpoint',mid:'Midpoint',center:'Center',quad:'Quadrant',intersection:'Intersection',nearest:'Nearest',none:'Off'};
+$('snapMode').value=snapMode;
+$('snapMode').onchange=()=>{snapMode=$('snapMode').value;say('Object snap: '+snapNames[snapMode]+'.');draw()};
+$('undoBtn').onclick=performUndo;$('redoBtn').onclick=performRedo;
+refreshHistoryButtons();
+$('trim').onclick=()=>{trimMode=!trimMode;filletState=null;$('trim').classList.toggle('active',trimMode);say(trimMode?'TRIM: tap a line or circle section between intersections.':'Trim off.')};
+function filletTwoLines(radius){
+ const ids=[...sel];if(ids.length!==2||ids.some(i=>E[i]?.t!=='LINE')){say('Select exactly two straight lines, then choose Fillet.');return false}
+ const i=ids[0],j=ids[1],a=E[i],b=E[j];
+ const cross=(u,v)=>u.x*v.y-u.y*v.x, sub=(u,v)=>({x:u.x-v.x,y:u.y-v.y}), dot=(u,v)=>u.x*v.x+u.y*v.y, unit=v=>{let n=Math.hypot(v.x,v.y);return n?{x:v.x/n,y:v.y/n}:null};
+ let r1=sub(a.b,a.a),r2=sub(b.b,b.a),den=cross(r1,r2);if(Math.abs(den)<1e-9){say('These lines are parallel or overlapping; fillet needs a clear corner.');return false}
+ let q=sub(b.a,a.a),t=cross(q,r2)/den,u=cross(q,r1)/den,corner={x:a.a.x+t*r1.x,y:a.a.y+t*r1.y};
+ let ends=[{line:a,idx:i,other:Math.hypot(corner.x-a.a.x,corner.y-a.a.y)<Math.hypot(corner.x-a.b.x,corner.y-a.b.y)?a.b:a.a},{line:b,idx:j,other:Math.hypot(corner.x-b.a.x,corner.y-b.a.y)<Math.hypot(corner.x-b.b.x,corner.y-b.b.y)?b.b:b.a}];
+ let v1=unit(sub(ends[0].other,corner)),v2=unit(sub(ends[1].other,corner));if(!v1||!v2)return false;
+ let theta=Math.acos(Math.max(-1,Math.min(1,dot(v1,v2))));if(theta<1e-4||Math.PI-theta<1e-4){say('Fillet cannot be made at a zero or straight angle.');return false}
+ let tangent=radius/Math.tan(theta/2),len1=Math.hypot(ends[0].other.x-corner.x,ends[0].other.y-corner.y),len2=Math.hypot(ends[1].other.x-corner.x,ends[1].other.y-corner.y);
+ if(tangent>=len1||tangent>=len2){say('Radius is too large for one or both selected line segments.');return false}
+ let p1={x:corner.x+v1.x*tangent,y:corner.y+v1.y*tangent},p2={x:corner.x+v2.x*tangent,y:corner.y+v2.y*tangent},bis=unit({x:v1.x+v2.x,y:v1.y+v2.y});if(!bis){say('Unable to calculate this fillet corner.');return false}
+ let center={x:corner.x+bis.x*radius/Math.sin(theta/2),y:corner.y+bis.y*radius/Math.sin(theta/2)};
+ let start=Math.atan2(p1.y-center.y,p1.x-center.x),end=Math.atan2(p2.y-center.y,p2.x-center.x),ccw=cross(sub(p1,center),sub(p2,center))>0;
+ hist();
+ for(const item of ends){let line=E[item.idx],nearA=Math.hypot(corner.x-line.a.x,corner.y-line.a.y)<Math.hypot(corner.x-line.b.x,corner.y-line.b.y);if(nearA)line.a=clone(item.idx===i?p1:p2);else line.b=clone(item.idx===i?p1:p2)}
+ E.push({t:'ARC',c:center,r:radius,start,end,ccw});sel=new Set([i,j,E.length-1]);panel();draw();say('Fillet created.');return true;
+}
+$('fillet').onclick=()=>{let ids=[...sel];if(ids.length!==2||ids.some(i=>E[i]?.t!=='LINE'))return say('Select exactly two intersecting straight lines first.');let raw=prompt('Fillet radius in inches:','0.25');if(raw===null)return;let r=Number(raw);if(!(r>0&&Number.isFinite(r)))return say('Enter a radius greater than zero.');filletTwoLines(r)};
+$('dxfOut').onclick=()=>{let out=['0','SECTION','2','ENTITIES'];E.forEach(e=>{if(e.t==='LINE')out.push('0','LINE','10',e.a.x,'20',e.a.y,'11',e.b.x,'21',e.b.y);if(e.t==='CIRCLE')out.push('0','CIRCLE','10',e.c.x,'20',e.c.y,'40',e.r);if(e.t==='ARC')out.push('0','ARC','10',e.c.x,'20',e.c.y,'40',e.r,'50',norm(e.start)*180/Math.PI,'51',norm(e.end)*180/Math.PI);if(e.t==='POLY'){out.push('0','LWPOLYLINE','90',e.p.length,'70',e.closed?1:0);e.p.forEach(p=>out.push('10',p.x,'20',p.y))}});out.push('0','ENDSEC','0','EOF');download('PlasmaTouch.dxf',out.join('\r\n'),'application/dxf')};
+$('svgOut').onclick=()=>{let parts=E.map(e=>e.t==='LINE'?`<line x1="${e.a.x}" y1="${-e.a.y}" x2="${e.b.x}" y2="${-e.b.y}"/>`:e.t==='CIRCLE'?`<circle cx="${e.c.x}" cy="${-e.c.y}" r="${e.r}"/>`:e.t==='ARC'?`<path d="M ${e.c.x+e.r*Math.cos(e.start)} ${-(e.c.y+e.r*Math.sin(e.start))} A ${e.r} ${e.r} 0 ${Math.abs(norm(e.end-e.start))>Math.PI?1:0} 0 ${e.c.x+e.r*Math.cos(e.end)} ${-(e.c.y+e.r*Math.sin(e.end))}"/>`:`<polyline points="${e.p.map(p=>p.x+','+-p.y).join(' ')}" ${e.closed?'fill-rule="evenodd"':''}/>`).join('');let w=+$('stockW').value||48,h=+$('stockH').value||48;download('PlasmaTouch.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${-h} ${w} ${h}" fill="none" stroke="black">${parts}</svg>`,'image/svg+xml')};
+$('zoomAll').onclick=fit;$('propToggle').onclick=()=>{$('props').classList.toggle('open');$('propToggle').classList.toggle('active',$('props').classList.contains('open'))};$('closeProps').onclick=()=>$('props').classList.remove('open');$('pan').onclick=()=>{panMode=!panMode;$('pan').classList.toggle('active',panMode);say(panMode?'Pan mode: drag the canvas to move the view.':'Pan mode off.')};
+$('finishPoly').onclick=finishPoly;document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(rotate){E=rotate.originals;rotate=null;draw();say('Rotation cancelled.')}else if(polyPoints.length){polyPoints=[];draw();say('Polyline cancelled.')}else if(panMode){panMode=false;$('pan').classList.remove('active');say('Pan mode off.')}else if(trimMode){trimMode=false;$('trim').classList.remove('active');say('Trim off.')}else setTool('select')}
+const editing=e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+if((e.ctrlKey||e.metaKey)&&!editing&&e.key.toLowerCase()==='z'){e.preventDefault();performUndo()}
+if((e.ctrlKey||e.metaKey)&&!editing&&e.key.toLowerCase()==='y'){e.preventDefault();performRedo()}});
+
+// PlasmaTouch AI: the browser talks only to a user-configured secure proxy.
+let aiPendingActions=[],aiMode='chat',aiSourceCode='',aiLastDiagnostics=null;
+document.querySelectorAll('[data-ai-mode]').forEach(b=>b.onclick=()=>{
+ aiMode=b.dataset.aiMode;document.querySelectorAll('[data-ai-mode]').forEach(x=>x.classList.toggle('active',x===b));
+ $('aiDiagnostics').hidden=aiMode!=='repair';
+ $('aiInput').placeholder=aiMode==='cad'?'Describe the geometry or edit you want…':aiMode==='repair'?'Describe the app problem or ask for a code review…':'Ask a CAD or app question…';
+ if(aiMode==='repair')runPlasmaDiagnostics();
+});
+$('aiAttachCode').onclick=()=>$('aiCodeFile').click();
+$('aiCodeFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>60000){aiMessage('Please attach an HTML/JS source file smaller than 60 KB.','error');e.target.value='';return}try{aiSourceCode=await f.text();$('aiCodeStatus').textContent=f.name+' attached ('+f.size+' bytes)';aiMessage('App source attached for AI code review.','bot')}catch(err){aiMessage('Could not read that source file.','error')}};
+function runPlasmaDiagnostics(){
+ const issues=[],checks=[];const stockW=Number($('stockW').value),stockH=Number($('stockH').value);
+ if(!(stockW>0&&stockH>0&&Number.isFinite(stockW)&&Number.isFinite(stockH)))issues.push('Stock width/height must be finite positive inch values.');else checks.push('Stock dimensions: PASS');
+ E.forEach((e,i)=>{
+  if(e.t==='LINE'){if(!e.a||!e.b||![e.a.x,e.a.y,e.b.x,e.b.y].every(Number.isFinite))issues.push('Object '+(i+1)+': line has missing/non-finite endpoints.');else if(Math.hypot(e.b.x-e.a.x,e.b.y-e.a.y)<1e-8)issues.push('Object '+(i+1)+': zero-length line.')}
+  else if(e.t==='CIRCLE'||e.t==='ARC'){if(!e.c||![e.c.x,e.c.y,e.r].every(Number.isFinite)||!(e.r>0))issues.push('Object '+(i+1)+': invalid circle/arc center or radius.');if(e.t==='ARC'&&(!Number.isFinite(e.start)||!Number.isFinite(e.end)))issues.push('Object '+(i+1)+': arc angles are invalid.')}
+  else if(e.t==='POLY'){if(!Array.isArray(e.p)||e.p.length<(e.closed?3:2)||e.p.some(p=>!p||![p.x,p.y].every(Number.isFinite)))issues.push('Object '+(i+1)+': polyline has invalid or insufficient points.')}
+  else issues.push('Object '+(i+1)+': unknown entity type '+String(e.t)+'.');
+ });
+ if(!E.length)checks.push('Drawing entity list: empty (not an error).');else if(!issues.length)checks.push('Entity geometry: PASS ('+E.length+' objects)');
+ if([...sel].some(i=>!E[i]))issues.push('Selection contains stale object indexes.');
+ const oldE=E,oldMode=snapMode,oldOn=snapOn,oldScale=scale;let snapTests=[];
+ try{E=[{t:'LINE',a:{x:0,y:0},b:{x:10,y:0}},{t:'CIRCLE',c:{x:20,y:20},r:5}];snapOn=true;scale=14;
+  const test=(name,mode,p,expected)=>{snapMode=mode;let got=snap(p),ok=Math.hypot(got.x-expected.x,got.y-expected.y)<1e-5;snapTests.push(name+': '+(ok?'PASS':'FAIL')+(ok?'':' (got '+got.x.toFixed(3)+', '+got.y.toFixed(3)+')'));if(!ok)issues.push('Snap self-test failed: '+name)};
+  test('Endpoint snap','end',{x:.1,y:.1},{x:0,y:0});test('Midpoint snap','mid',{x:5,y:.1},{x:5,y:0});test('Circle center snap','center',{x:20.1,y:20.1},{x:20,y:20});test('Circle quadrant snap','quad',{x:25,y:20},{x:25,y:20});
+ }catch(err){issues.push('Snap self-test error: '+err.message)}finally{E=oldE;snapMode=oldMode;snapOn=oldOn;scale=oldScale}
+ checks.push(...snapTests);if(!issues.length)checks.push('Overall drawing diagnostics: PASS');
+ const report={timestamp:new Date().toISOString(),objectCount:E.length,selectedCount:sel.size,stock:{width:stockW,height:stockH},checks,issues};
+ aiLastDiagnostics=report;$('aiDiagReport').textContent=(issues.length?'ISSUES FOUND ('+issues.length+')':'NO LOCAL GEOMETRY ISSUES')+'\n'+checks.concat(issues.map(x=>'ISSUE: '+x)).join('\n');return report;
+}
+$('aiRunDiagnostics').onclick=()=>{const r=runPlasmaDiagnostics();aiMessage('Local diagnostics complete: '+r.issues.length+' issue(s), '+r.checks.length+' check(s). See the report above.','bot')};
+$('aiAskRepair').onclick=()=>{$('aiInput').value='Analyze my latest diagnostic report. Identify likely causes, recommend safe fixes, and if app source is attached, review the actual code for defects. Do not claim you changed source code.';$('aiForm').requestSubmit()};
+function aiMessage(text,kind='bot'){let n=document.createElement('div');n.className='aiMsg '+kind;n.textContent=text;$('aiMessages').appendChild(n);$('aiMessages').scrollTop=$('aiMessages').scrollHeight;return n}
+function aiSetPending(actions){aiPendingActions=Array.isArray(actions)?actions:[];let wrap=$('aiPending');$('aiActionList').innerHTML='';if(!aiPendingActions.length){wrap.hidden=true;return}let ul=document.createElement('ul');aiPendingActions.forEach(a=>{let li=document.createElement('li');li.textContent=String(a.description||a.type||'Drawing action');ul.appendChild(li)});$('aiActionList').appendChild(ul);wrap.hidden=false}
+function aiApplyActions(){if(!aiPendingActions.length)return;let actions=aiPendingActions.slice();let changed=false;for(const a of actions){try{
+ if(a.type==='line'){let x1=Number(a.x1),y1=Number(a.y1),x2=Number(a.x2),y2=Number(a.y2);if([x1,y1,x2,y2].every(Number.isFinite)&&Math.hypot(x2-x1,y2-y1)>0){hist();E.push({t:'LINE',a:{x:x1,y:y1},b:{x:x2,y:y2}});changed=true}}
+ else if(a.type==='circle'){let x=Number(a.x),y=Number(a.y),r=Number(a.radius);if([x,y,r].every(Number.isFinite)&&r>0){hist();E.push({t:'CIRCLE',c:{x,y},r});changed=true}}
+ else if(a.type==='rectangle'){let x=Number(a.x),y=Number(a.y),w=Number(a.width),h=Number(a.height);if([x,y,w,h].every(Number.isFinite)&&w>0&&h>0){hist();E.push({t:'POLY',p:[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}],closed:true});changed=true}}
+ else if(a.type==='move_selected'){let dx=Number(a.dx),dy=Number(a.dy);if(sel.size&&Number.isFinite(dx)&&Number.isFinite(dy)){hist();sel.forEach(i=>transform(E[i],p=>({x:p.x+dx,y:p.y+dy})));changed=true}}
+ else if(a.type==='rotate_selected'){let deg=Number(a.degrees);if(sel.size&&Number.isFinite(deg)){let ids=[...sel],bs=ids.map(i=>box(E[i])),cx=(Math.min(...bs.map(b=>b.x))+Math.max(...bs.map(b=>b.x+b.w)))/2,cy=(Math.min(...bs.map(b=>b.y))+Math.max(...bs.map(b=>b.y+b.h)))/2,c={x:cx,y:cy},rad=deg*Math.PI/180;hist();ids.forEach(i=>transform(E[i],p=>rotatePoint(p,c,rad)));changed=true}}
+ else if(a.type==='delete_selected'&&sel.size){hist();[...sel].sort((x,y)=>y-x).forEach(i=>E.splice(i,1));sel.clear();changed=true}
+ else if(a.type==='undo'){performUndo()}
+ else if(a.type==='redo'){performRedo()}
+ else if(a.type==='zoom_all'){fit()}
+ else if(a.type==='select_all'){sel=new Set(E.map((_,i)=>i));panel();draw()}
+ }catch(err){console.warn('AI action skipped',a,err)}}
+ if(changed){panel();draw();refreshHistoryButtons();say('AI drawing actions applied. Review all dimensions before fabrication.')}aiSetPending([]);}
+$('aiToggle').onclick=()=>{$('aiPanel').classList.toggle('open');if($('aiPanel').classList.contains('open'))$('aiInput').focus()};$('aiClose').onclick=()=>$('aiPanel').classList.remove('open');$('aiDiscard').onclick=()=>aiSetPending([]);$('aiApply').onclick=aiApplyActions;
+$('aiEndpoint').value=localStorage.getItem('plasmatouch_ai_endpoint')||'';$('aiEndpoint').onchange=()=>localStorage.setItem('plasmatouch_ai_endpoint',$('aiEndpoint').value.trim());
+$('aiForm').onsubmit=async ev=>{ev.preventDefault();let message=$('aiInput').value.trim(),endpoint=$('aiEndpoint').value.trim();if(!message)return;if(!endpoint){aiMessage('Add your secure AI service URL above first. You will get this URL after setting up the secure service.','error');return}if(!/^https:\/\//i.test(endpoint)){aiMessage('The AI service URL must begin with https://.','error');return}aiMessage(message,'user');$('aiInput').value='';$('aiSend').disabled=true;$('aiSend').textContent='…';let wait=aiMessage('Thinking…');try{let response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,mode:aiMode,diagnostics:aiMode==='repair'?(aiLastDiagnostics||runPlasmaDiagnostics()):null,sourceCode:aiMode==='repair'?aiSourceCode.slice(0,60000):'',drawing:{units:'inches',stock:{width:Number($('stockW').value)||48,height:Number($('stockH').value)||48},selected:[...sel],entities:E.slice(0,300)}})});let data=await response.json();if(!response.ok)throw new Error(data.error||('Service returned '+response.status));wait.remove();let result=data.result||data;if(typeof result==='string'){try{result=JSON.parse(result)}catch{result={reply:result,actions:[]}}}aiMessage(result.reply||'I received your request.','bot');aiSetPending(result.actions||[])}catch(err){wait.remove();aiMessage('Could not reach the AI service: '+err.message+' Check the Worker URL, deployment, and internet connection.','error')}finally{$('aiSend').disabled=false;$('aiSend').textContent='Send'}};
+
+new ResizeObserver(resize).observe(cv.parentElement);resize();fit();panel();say('Ready. Draw a line or circle, then enter its dimensions. Select two lines for Fillet.');
+})();
+</script>
+</body>
+</html>
