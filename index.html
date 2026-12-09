@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#c7c7c7">
+<title>PlasmaTouch CAD</title>
+<style>
+:root{--ui:#c9c9c9;--ui2:#dedede;--line:#777;--dark:#303030;--blue:#174e83;--canvas:#101820;--green:#78d35a}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font:13px Tahoma,Arial,sans-serif;color:#111;background:#bdbdbd;touch-action:manipulation}
+button,input,select{font:inherit}button{border:1px solid #777;background:linear-gradient(#fff,#d1d1d1);border-radius:2px;color:#111;min-height:34px;padding:5px 9px;box-shadow:inset 0 1px #fff}
+button:active,button.active{background:linear-gradient(#b9d6ee,#6d9bc3);border-color:#315f86}button:disabled{opacity:.45}
+#app{height:100dvh;display:flex;flex-direction:column;min-height:0}
+.topline{height:27px;display:flex;align-items:center;padding:0 9px;background:linear-gradient(#f7f7f7,#c7c7c7);border-bottom:1px solid #777;gap:12px;flex-shrink:0}
+.brand{font-weight:bold;color:#1c3550}.menus{display:flex;gap:2px}.menus button{border:0;background:transparent;box-shadow:none;min-height:25px;padding:2px 9px}
+.toolbar{display:flex;align-items:center;gap:4px;padding:5px;background:var(--ui);border-bottom:1px solid #777;flex-shrink:0;overflow-x:auto;white-space:nowrap}
+.group{display:flex;align-items:center;gap:3px;padding:0 7px;border-right:1px solid #999}.group label{font-size:10px;color:#444;display:block;text-align:center}
+.tool{width:43px;height:42px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:2px;font-size:10px;flex-shrink:0}.tool .ico{font-size:19px;line-height:20px}
+.workspace{display:flex;flex:1;min-height:0;min-width:0}
+.leftbar{width:57px;background:#c4c4c4;border-right:1px solid #777;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 4px;overflow:auto;flex-shrink:0}
+.leftbar button{width:46px;min-height:45px;padding:2px;font-size:10px}.leftbar b{font-size:19px;line-height:21px}
+.center{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:#222}
+.canvashead{height:25px;background:#dadada;border-bottom:1px solid #777;display:flex;align-items:center;justify-content:space-between;padding:0 9px;font-size:11px;flex-shrink:0}
+#drawing{width:100%;height:100%;display:block;touch-action:none;background:#111a22}
+.canvaswrap{flex:1;min-height:0;position:relative;overflow:hidden}
+.rightpanel{width:218px;background:#d2d2d2;border-left:1px solid #777;display:flex;flex-direction:column;overflow:auto;flex-shrink:0}
+.paneltitle{background:linear-gradient(#f6f6f6,#bdbdbd);padding:7px 8px;font-weight:bold;border-bottom:1px solid #888}
+.panelbody{padding:8px;border-bottom:1px solid #999}.field{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}.field input,.field select{width:90px;min-width:0;height:27px;border:1px solid #888;background:#fff;padding:3px}
+.layer{display:flex;align-items:center;gap:6px;padding:5px 2px;border-bottom:1px solid #bbb}.swatch{width:13px;height:13px;border:1px solid #444}
+.command{display:flex;align-items:center;gap:6px;background:#d0d0d0;border-top:1px solid #777;padding:5px;flex-shrink:0}.command span{font-weight:bold}.command input{flex:1;min-width:0;height:36px;border:1px solid #777;padding:5px;background:white}
+.status{height:25px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px;background:#c4c4c4;border-top:1px solid #777;font-size:11px;flex-shrink:0;white-space:nowrap}
+.status .coords{font-family:Consolas,monospace}
+.mobiletabs{display:none}
+.modalshade{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:10;padding:15px}.modalshade.show{display:flex}.modal{width:min(340px,96vw);background:#ddd;border:1px solid #555;box-shadow:0 8px 28px #0008}.modal h3{margin:0;padding:10px;background:linear-gradient(#fff,#bbb);font-size:14px}.modalmain{padding:12px}.modalmain label{display:block;margin:8px 0 4px}.modalmain input{width:100%;height:38px;padding:6px;border:1px solid #777}.modalactions{display:flex;justify-content:flex-end;gap:7px;padding:0 12px 12px}
+@media(max-width:760px){
+ .topline{height:30px}.menus{display:none}.toolbar{padding:4px;gap:2px}.group{padding:0 4px}.tool{width:46px;height:46px}
+ .leftbar{display:none}.rightpanel{display:none}.mobiletabs{display:flex;background:#c5c5c5;border-top:1px solid #888;gap:4px;padding:4px;overflow:auto}
+ .mobiletabs button{flex:1;min-width:62px;font-size:11px;min-height:40px}
+ .status{font-size:10px}.command{padding:4px}.command input{height:40px}
+}
+@media(max-width:420px){.brand{font-size:12px}.toolbar .group:nth-child(n+5){display:none}.status .hidephone{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="topline"><span class="brand">PlasmaTouch CAD</span><span style="color:#444">2D Drawing Workspace</span><div class="menus"><button>File</button><button>Edit</button><button>Draw</button><button>Modify</button><button>View</button><button>Help</button></div><span style="margin-left:auto;font-size:11px">INCHES</span></div>
+ <div class="toolbar">
+  <div class="group">
+   <button class="tool" onclick="newDrawing()"><span class="ico">▱</span>New</button><button class="tool" onclick="exportDXF()"><span class="ico">⇩</span>DXF Out</button><button class="tool" onclick="document.getElementById('file').click()"><span class="ico">⇧</span>DXF In</button><input id="file" type="file" accept=".dxf" hidden onchange="importDXF(event)">
+  </div>
+  <div class="group">
+   <button class="tool" onclick="undo()"><span class="ico">↶</span>Undo</button><button class="tool" onclick="redo()"><span class="ico">↷</span>Redo</button><button class="tool" onclick="deleteSelected()"><span class="ico">⌫</span>Delete</button>
+  </div>
+  <div class="group">
+   <button class="tool" data-tool="select" onclick="setTool('select')"><span class="ico">↖</span>Select</button><button class="tool" data-tool="line" onclick="setTool('line')"><span class="ico">／</span>Line</button><button class="tool" data-tool="rect" onclick="setTool('rect')"><span class="ico">▱</span>Rect</button><button class="tool" data-tool="circle" onclick="setTool('circle')"><span class="ico">◯</span>Circle</button><button class="tool" data-tool="arc" onclick="setTool('arc')"><span class="ico">⌒</span>Arc</button>
+  </div>
+  <div class="group">
+   <button class="tool" onclick="setTool('trim')"><span class="ico">✂</span>Trim</button><button class="tool" onclick="setTool('fillet')"><span class="ico">◜</span>Fillet</button><button class="tool" onclick="setTool('move')"><span class="ico">✥</span>Move</button><button class="tool" onclick="setTool('rotate')"><span class="ico">⟳</span>Rotate</button>
+  </div>
+  <div class="group">
+   <button class="tool" onclick="zoomAll()"><span class="ico">⌗</span>Zoom All</button><button class="tool" onclick="toggleGrid()"><span class="ico">▦</span>Grid</button><button class="tool" onclick="toggleSnap(this)"><span class="ico">⌖</span>Snap</button>
+  </div>
+ </div>
+ <div class="workspace">
+  <aside class="leftbar">
+   <button onclick="setTool('select')"><b>↖</b>Select</button><button onclick="setTool('line')"><b>／</b>Line</button><button onclick="setTool('rect')"><b>▱</b>Rect</button><button onclick="setTool('circle')"><b>◯</b>Circle</button><button onclick="setTool('arc')"><b>⌒</b>Arc</button><button onclick="setTool('trim')"><b>✂</b>Trim</button><button onclick="setTool('measure')"><b>↔</b>Measure</button>
+  </aside>
+  <main class="center">
+   <div class="canvashead"><span>MODEL SPACE　|　TOP VIEW</span><span id="toolname">SELECT</span></div>
+   <div class="canvaswrap"><canvas id="drawing"></canvas></div>
+  </main>
+  <aside class="rightpanel">
+   <div class="paneltitle">Drawing Properties</div><div class="panelbody">
+    <div class="field"><label>Stock width</label><input id="stockW" type="number" value="48" onchange="draw()"></div>
+    <div class="field"><label>Stock height</label><input id="stockH" type="number" value="48" onchange="draw()"></div>
+    <div class="field"><label>Grid spacing</label><input id="gridSize" type="number" value="1" min=".1" step=".1"></div>
+    <div class="field"><label>Units</label><select><option>Inches</option></select></div>
+   </div>
+   <div class="paneltitle">Layers</div><div class="panelbody">
+    <div class="layer"><span class="swatch" style="background:#ff4d4d"></span><input type="radio" name="layer" checked> CUT</div>
+    <div class="layer"><span class="swatch" style="background:#4da6ff"></span><input type="radio" name="layer"> MARK</div>
+    <div class="layer"><span class="swatch" style="background:#aaa"></span><input type="radio" name="layer"> CONSTRUCTION</div>
+   </div>
+   <div class="paneltitle">Object</div><div class="panelbody" id="objectInfo">No selection</div>
+  </aside>
+ </div>
+ <div class="mobiletabs"><button onclick="toggleMobilePanel()">Properties</button><button onclick="toggleSnap(this)">Snap: Off</button><button onclick="zoomAll()">Zoom All</button><button onclick="setTool('select')">Select</button></div>
+ <div class="command"><span>Command:</span><input id="cmd" placeholder="Enter command e.g. L,90,5 or C,5" autocomplete="off"><button onclick="runCommand()">Go</button></div>
+ <div class="status"><span id="statusText">READY　·　DESIGN MODE</span><span class="coords" id="coords">X 0.000　Y 0.000</span><span class="hidephone">SNAP OFF　|　GRID ON　|　INCHES</span></div>
+</div>
+<div class="modalshade" id="modal"><div class="modal"><h3 id="modalTitle">Command input</h3><div class="modalmain" id="modalBody"></div><div class="modalactions"><button onclick="closeModal()">Cancel</button><button onclick="submitModal()">OK</button></div></div></div>
+<script>
+const cv=document.getElementById('drawing'),ctx=cv.getContext('2d');let objects=[],selected=-1,tool='select',grid=true,snap=false,scale=12,ox=0,oy=0,down=null,preview=null,history=[],future=[],dragObj=-1,pan=null;
+function resize(){let r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);zoomAll()}
+new ResizeObserver(resize).observe(cv);
+function world(p){return{x:(p.x-ox)/scale,y:(oy-p.y)/scale}}function screen(p){return{x:ox+p.x*scale,y:oy-p.y*scale}}
+function point(e){let r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function save(){history.push(JSON.stringify(objects));if(history.length>60)history.shift();future=[]}
+function undo(){if(!history.length)return;future.push(JSON.stringify(objects));objects=JSON.parse(history.pop());selected=-1;draw()}
+function redo(){if(!future.length)return;history.push(JSON.stringify(objects));objects=JSON.parse(future.pop());draw()}
+function setTool(t){tool=t;selected=-1;document.getElementById('toolname').textContent=t.toUpperCase();document.getElementById('statusText').textContent=t.toUpperCase()+' TOOL';document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t))}
+function toggleGrid(){grid=!grid;draw()}function toggleSnap(b){snap=!snap;if(b)b.classList.toggle('active',snap);document.getElementById('statusText').textContent='SNAP '+(snap?'ON':'OFF')}
+function zoomAll(){let w=cv.clientWidth,h=cv.clientHeight,sw=+document.getElementById('stockW').value||48,sh=+document.getElementById('stockH').value||48;scale=Math.min((w-70)/sw,(h-70)/sh);ox=(w-sw*scale)/2;oy=(h+sh*scale)/2;draw()}
+function draw(){let w=cv.clientWidth,h=cv.clientHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#111a22';ctx.fillRect(0,0,w,h);
+ if(grid){let step=+document.getElementById('gridSize').value||1;let pix=step*scale;if(pix>5){ctx.strokeStyle='#263440';ctx.lineWidth=1;ctx.beginPath();for(let x=((ox%pix)+pix)%pix;x<w;x+=pix){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=((oy%pix)+pix)%pix;y<h;y+=pix){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke()}}
+ let sw=+document.getElementById('stockW').value||48,sh=+document.getElementById('stockH').value||48,a=screen({x:0,y:0}),b=screen({x:sw,y:sh});ctx.strokeStyle='#c6cbd0';ctx.lineWidth=2;ctx.strokeRect(a.x,b.y,sw*scale,sh*scale);
+ objects.forEach((o,i)=>paint(o,i===selected));if(preview)paint(preview,false,true);
+}
+function paint(o,sel,ghost){ctx.strokeStyle=sel?'#fff36a':o.color||'#ff5555';ctx.lineWidth=sel?2.6:1.7;ctx.setLineDash(ghost?[5,4]:[]);ctx.beginPath();let p=screen(o.a),q=o.b&&screen(o.b);
+ if(o.type==='line'){ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y)}
+ if(o.type==='rect'){ctx.rect(p.x,q.y,q.x-p.x,p.y-q.y)}
+ if(o.type==='circle'){ctx.arc(p.x,p.y,o.r*scale,0,Math.PI*2)}
+ if(o.type==='arc'){ctx.arc(p.x,p.y,o.r*scale,o.start||0,o.end||Math.PI)}
+ ctx.stroke();ctx.setLineDash([])}
+function snapPoint(p){if(!snap)return p;let best=p,bd=10;for(let o of objects){let pts=[o.a,o.b].filter(Boolean);if(o.type==='circle')pts.push({x:o.a.x+o.r,y:o.a.y},{x:o.a.x-o.r,y:o.a.y},{x:o.a.x,y:o.a.y+o.r},{x:o.a.x,y:o.a.y-o.r});for(let z of pts){let s=screen(z),d=Math.hypot(s.x-(ox+p.x*scale),s.y-(oy-p.y*scale));if(d<bd){bd=d;best=z}}}return best}
+function near(p,o){let s=screen(p),a=screen(o.a),b=o.b&&screen(o.b);if(o.type==='line'){let dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((s.x-a.x)*dx+(s.y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(s.x-a.x-t*dx,s.y-a.y-t*dy)<12}if(o.type==='circle')return Math.abs(Math.hypot(s.x-a.x,s.y-a.y)-o.r*scale)<12;if(o.type==='rect')return Math.min(Math.abs(s.x-a.x),Math.abs(s.x-b.x),Math.abs(s.y-a.y),Math.abs(s.y-b.y))<10;return false}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);let p=world(point(e));p=snapPoint(p);down=p;
+ if(tool==='select'){selected=objects.findLastIndex(o=>near(p,o));if(selected>=0){save();dragObj=selected}else pan={x:e.clientX,y:e.clientY,ox,oy};draw();return}
+ if(tool==='trim'){let i=objects.findLastIndex(o=>near(p,o));if(i>=0){save();objects.splice(i,1)}draw();return}
+ if(tool==='measure'){document.getElementById('statusText').textContent='Select two points to measure';if(!preview)preview={type:'line',a:p,b:p};else{let d=Math.hypot(p.x-preview.a.x,p.y-preview.a.y);alert('Distance: '+d.toFixed(3)+' in');preview=null}draw();return}
+ if(['line','rect','circle','arc'].includes(tool)){preview={type:tool==='rect'?'rect':tool,a:p,b:p,r:0};draw()}
+});
+cv.addEventListener('pointermove',e=>{let p=world(point(e));document.getElementById('coords').textContent='X '+p.x.toFixed(3)+'　Y '+p.y.toFixed(3);
+ if(dragObj>=0&&down){let dx=p.x-down.x,dy=p.y-down.y;let o=objects[dragObj];o.a.x+=dx;o.a.y+=dy;if(o.b){o.b.x+=dx;o.b.y+=dy}down=p;draw();return}
+ if(pan){ox+=e.clientX-pan.x;oy+=e.clientY-pan.y;pan={x:e.clientX,y:e.clientY,ox,oy};draw();return}
+ if(preview&&down){preview.b=p;if(preview.type==='circle'||preview.type==='arc')preview.r=Math.hypot(p.x-down.x,p.y-down.y);draw()}
+});
+cv.addEventListener('pointerup',e=>{if(dragObj>=0){dragObj=-1;down=null;return}if(pan){pan=null;return}if(preview&&down){let o=preview; if(o.type==='circle'||o.type==='arc')o.r=Math.max(.01,Math.hypot(o.b.x-o.a.x,o.b.y-o.a.y));if(o.type==='line'||o.type==='rect'||o.r){save();objects.push({...o,color:'#ff5555'})}preview=null;down=null;draw();if(o.type==='line')askLineDetails(objects.length-1);if(o.type==='circle')askCircleDetails(objects.length-1)}});
+function showModal(title,fields,cb){let body=document.getElementById('modalBody');body.innerHTML='';fields.forEach(f=>{let l=document.createElement('label');l.textContent=f.label;let i=document.createElement('input');i.id=f.id;i.type='number';i.value=f.value;l.append(l,i);body.append(l)});document.getElementById('modalTitle').textContent=title;document.getElementById('modal').classList.add('show');window.modalCallback=cb}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function submitModal(){if(window.modalCallback)window.modalCallback();closeModal()}
+function askLineDetails(i){let o=objects[i],dx=o.b.x-o.a.x,dy=o.b.y-o.a.y;showModal('Line length and angle',[{label:'Angle (degrees)',id:'ang',value:(Math.atan2(dy,dx)*180/Math.PI).toFixed(2)},{label:'Length (inches)',id:'len',value:Math.hypot(dx,dy).toFixed(3)}],()=>{let a=+document.getElementById('ang').value*Math.PI/180,l=+document.getElementById('len').value;o.b={x:o.a.x+Math.cos(a)*l,y:o.a.y+Math.sin(a)*l};draw()})}
+function askCircleDetails(i){let o=objects[i];showModal('Circle diameter',[{label:'Diameter (inches)',id:'diam',value:(o.r*2).toFixed(3)}],()=>{o.r=Math.max(.01,+document.getElementById('diam').value/2);draw()})}
+function runCommand(){let s=document.getElementById('cmd').value.trim().toUpperCase().split(',').map(x=>x.trim());if(s[0]==='L'&&s.length>=3){let a=+s[1]*Math.PI/180,l=+s[2];if(Number.isFinite(a)&&l>0){save();objects.push({type:'line',a:{x:0,y:0},b:{x:Math.cos(a)*l,y:Math.sin(a)*l}})}}else if(s[0]==='C'&&+s[1]>0){save();objects.push({type:'circle',a:{x:0,y:0},r:+s[1]/2})}else{alert('Use L,angle,length or C,diameter')}document.getElementById('cmd').value='';draw()}
+function deleteSelected(){if(selected<0)return;save();objects.splice(selected,1);selected=-1;draw()}
+function newDrawing(){if(confirm('Clear the current drawing?')){save();objects=[];selected=-1;zoomAll()}}
+function exportDXF(){let lines=['0','SECTION','2','ENTITIES'];for(let o of objects){if(o.type==='line')lines.push('0','LINE','8','CUT','10',o.a.x,'20',o.a.y,'11',o.b.x,'21',o.b.y);if(o.type==='circle')lines.push('0','CIRCLE','8','CUT','10',o.a.x,'20',o.a.y,'40',o.r);if(o.type==='rect'){for(let [a,b] of [[o.a,{x:o.b.x,y:o.a.y}],[{x:o.b.x,y:o.a.y},o.b],[o.b,{x:o.a.x,y:o.b.y}],[{x:o.a.x,y:o.b.y},o.a]])lines.push('0','LINE','8','CUT','10',a.x,'20',a.y,'11',b.x,'21',b.y)}}lines.push('0','ENDSEC','0','EOF');download(lines.join('\n'),'drawing.dxf','application/dxf')}
+function importDXF(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let t=r.result.split(/\r?\n/).map(x=>x.trim()),next=[];for(let i=0;i<t.length-1;i++){if(t[i]==='0'&&t[i+1]==='LINE'){let v={};for(let j=i+2;j<t.length-1&&t[j]!=='0';j+=2)v[t[j]]=t[j+1];next.push({type:'line',a:{x:+v[10],y:+v[20]},b:{x:+v[11],y:+v[21]}})}if(t[i]==='0'&&t[i+1]==='CIRCLE'){let v={};for(let j=i+2;j<t.length-1&&t[j]!=='0';j+=2)v[t[j]]=t[j+1];next.push({type:'circle',a:{x:+v[10],y:+v[20]},r:+v[40]})}}save();objects=next;zoomAll()};r.readAsText(f)}
+function download(data,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function toggleMobilePanel(){alert('On tablet, use the Drawing Properties panel from the desktop layout by rotating to landscape or widening the app window.')}
+draw();setTool('select');
+</script>
+</body></html>
